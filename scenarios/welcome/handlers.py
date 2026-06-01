@@ -1,10 +1,14 @@
 from aiogram import Router
-from aiogram.types import Message
 from aiogram.filters import CommandStart
+from aiogram.fsm.context import FSMContext
+from aiogram.types import Message
+
 from scenarios.welcome.text import START_TEXT
 
 router = Router(name="welcome")
 
+
 @router.message(CommandStart())
-async def cmd_start(message: Message) -> None:
+async def cmd_start(message: Message, state: FSMContext) -> None:
+    await state.clear()
     await message.answer(START_TEXT)
