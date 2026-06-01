@@ -4,7 +4,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     bot_token: SecretStr
-    gemini_api_key: SecretStr
+    groq_api_key: SecretStr
+    groq_model: str = "llama-3.1-8b-instant"
+    redis_url: str = "redis://localhost:6379/0"
 
     model_config = SettingsConfigDict(
         env_file=".env",
