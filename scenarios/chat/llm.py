@@ -2,33 +2,15 @@ import aiohttp
 
 from config import settings
 
-_URL = (
-    "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-2.5-flash:generateContent"
-)
-_session: aiohttp.ClientSession | None = None
+_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
-def _get_session() -> aiohttp.ClientSession:
-    global _session
-    if _session is None or _session.closed:
-        _session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=60))
-    return _session
-
-
-async def close() -> None:
-    global _session
-    if _session and not _session.closed:
-        await _session.close()
-        _session = None
-
-
-async def ask(user_text: str) -> str:
-    async with _get_session().post(
-        _URL,
-        params={"key": settings.gemini_api_key.get_secret_value()},
-        json={"contents": [{"parts": [{"text": user_text}]}]},
-    ) as resp:
-        resp.raise_for_status()
-        data = await resp.json()
-    return data["candidates"][0]["content"]["parts"][0]["text"]
+async def ask(messages: list[dict]) -> str:
+    headers = {"Authorization": f"Bearer {settings.groq_api_key.get_secret_value()}"}
+    # Request body - what exactly we send to the AI.
+    payload = {"model": settings.groq_model, "messages": messages}
+    async with aiohttp.ClientSession() as session:
+        async with session.post(_URL, headers=headers, json=payload) as resp:
+            resp.raise_for_status()
+            data = await resp.json()
+    return data["choices"][0]["message"]["content"]
