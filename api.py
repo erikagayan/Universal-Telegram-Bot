@@ -7,11 +7,13 @@ from bot import bot, dp
 from config import settings
 from scenarios.chat.history import close as close_history
 from scenarios.chat.history import init as init_history
+from scenarios.support import tickets as support_tickets
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_history(settings.redis_url)
+    support_tickets.init(settings.redis_url)
     await bot.set_webhook(
         url=f"{settings.webhook_url.rstrip('/')}{settings.webhook_path}",
         secret_token=(
@@ -23,6 +25,7 @@ async def lifespan(app: FastAPI):
     yield
     await bot.delete_webhook()
     await close_history()
+    await support_tickets.close()
     await bot.session.close()
 
 
