@@ -1,4 +1,4 @@
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     bot_token: SecretStr
     groq_api_key: SecretStr
     groq_model: str = "llama-3.1-8b-instant"
+    manager_ids: list[int] = []
     redis_url: str = "redis://localhost:6379/0"
     webhook_url: str
     webhook_path: str = "/webhook"
@@ -18,6 +19,15 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @field_validator("manager_ids", mode="before")
+    @classmethod
+    def parse_manager_ids(cls, value: object) -> list[int]:
+        if isinstance(value, list):
+            return value
+        if not value:
+            return []
+        return [int(item.strip()) for item in str(value).split(",") if item.strip()]
 
 
 settings = Settings()
