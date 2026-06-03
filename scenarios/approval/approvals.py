@@ -1,28 +1,13 @@
 import json
 from datetime import datetime, timezone
 
-from redis.asyncio import Redis
+from storage.redis import client
 
 _COUNTER = "approval:counter"
-_redis: Redis | None = None
-
-
-def init(redis_url: str) -> None:
-    global _redis
-    _redis = Redis.from_url(
-        redis_url, decode_responses=True, socket_connect_timeout=5
-    )
-
-
-async def close() -> None:
-    global _redis
-    if _redis:
-        await _redis.aclose()
-        _redis = None
 
 
 async def create(requester_id: int, requester_name: str, text: str) -> int:
-    approval_id = await _redis.incr(_COUNTER)
+    approval_id = await client().incr(_COUNTER)
     approval = {
         "id": approval_id,
         "requester_id": requester_id,
@@ -33,12 +18,12 @@ async def create(requester_id: int, requester_name: str, text: str) -> int:
         "decided_by_name": None,
         "decided_at": None,
     }
-    await _redis.set(f"approval:{approval_id}", json.dumps(approval))
+    await client().set(f"approval:{approval_id}", json.dumps(approval))
     return approval_id
 
 
 async def get(approval_id: int) -> dict | None:
-    raw = await _redis.get(f"approval:{approval_id}")
+    raw = await client().get(f"approval:{approval_id}")
     return json.loads(raw) if raw else None
 
 
@@ -56,5 +41,5 @@ async def decide(
     approval["decided_by"] = boss_id
     approval["decided_by_name"] = boss_name
     approval["decided_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    await _redis.set(f"approval:{approval_id}", json.dumps(approval))
+    await client().set(f"approval:{approval_id}", json.dumps(approval))
     return approval
