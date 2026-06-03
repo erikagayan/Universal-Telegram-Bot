@@ -1,5 +1,7 @@
 # Universal Telegram Bot
 
+![CI](https://github.com/erikagayan/Universal-Telegram-Bot/actions/workflows/ci.yml/badge.svg)
+
 Telegram bot with AI chat, support tickets, leave approvals, persistent conversation history, and webhook delivery.
 
 ## Stack
@@ -105,13 +107,17 @@ Stored in Redis (`approval:1`):
 
 > Boss accounts must be listed in `BOSS_IDS`. For local testing you can use the same account as employee and boss (your ID in `BOSS_IDS`). Create a **new** request after each bot restart if buttons behave oddly.
 
-## Tests
+## Tests & CI
+
+GitHub Actions on every push/PR: **ruff** + **pytest**.
 
 ```bash
+pip install ruff
+ruff check .
 pytest
 ```
 
-Uses `fakeredis` — no real Redis required for unit tests.
+Uses `fakeredis` — no real Redis or Telegram token required for unit tests.
 
 ## Prerequisites
 

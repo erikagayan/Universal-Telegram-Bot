@@ -1,7 +1,7 @@
 import pytest
 
-from scenarios.approval.handlers import _parse_callback
 from scenarios.approval import approvals
+from scenarios.approval.handlers import _parse_callback
 from scenarios.chat import history
 from scenarios.support import tickets
 

@@ -4,8 +4,8 @@ os.environ.setdefault("BOT_TOKEN", "test-token")
 os.environ.setdefault("LLM_API_KEY", "test-key")
 os.environ.setdefault("WEBHOOK_URL", "https://test.example.com")
 
-import pytest
 import fakeredis.aioredis
+import pytest
 
 
 @pytest.fixture
