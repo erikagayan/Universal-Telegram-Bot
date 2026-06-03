@@ -8,7 +8,7 @@ Telegram bot with AI chat, support tickets, leave approvals, persistent conversa
 |-------|------|
 | Bot | aiogram 3 (FSM state in Redis) |
 | HTTP / webhook | FastAPI + uvicorn |
-| AI | Groq (OpenAI-compatible API) |
+| AI | OpenAI-compatible API (Groq, OpenRouter, OpenAI, …) |
 | Chat memory | Redis (last 20 messages per user) |
 | Support tickets | Redis (client → manager → client) |
 | Leave approvals | Redis + inline buttons (employee → boss → employee) |
@@ -39,7 +39,7 @@ scenarios/approval/  — /vacation, Yes/No buttons, audit in Redis
 | `/reply <id> <text>` | Manager: reply to support ticket (managers only) |
 | `/vacation` | Request leave approval |
 
-After `/aichat`, send any text — the bot replies via Groq and remembers context.
+After `/aichat`, send any text — the bot replies via LLM and remembers context.
 
 ## Support tickets
 
@@ -109,7 +109,7 @@ Stored in Redis (`approval:1`):
 
 - Python 3.11+
 - Docker (Redis)
-- [Groq API key](https://console.groq.com)
+- LLM API key (e.g. [Groq](https://console.groq.com), [OpenRouter](https://openrouter.ai))
 - [ngrok](https://ngrok.com) (local dev — Telegram needs a public HTTPS URL)
 
 ## Setup
@@ -160,8 +160,9 @@ Check: `http://localhost:8000/health` → `{"status":"ok"}`
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `BOT_TOKEN` | yes | Telegram bot token from @BotFather |
-| `GROQ_API_KEY` | yes | Groq API key |
-| `GROQ_MODEL` | no | Default: `llama-3.1-8b-instant` |
+| `LLM_BASE_URL` | no | Default: `https://api.groq.com/openai/v1` |
+| `LLM_API_KEY` | yes | API key for the LLM provider |
+| `LLM_MODEL` | no | Default: `llama-3.1-8b-instant` |
 | `MANAGER_IDS` | no | Comma-separated Telegram user IDs of support managers |
 | `BOSS_IDS` | no | Comma-separated Telegram user IDs of leave approvers |
 | `REDIS_URL` | no | Default: `redis://localhost:6379/0` |
@@ -170,3 +171,15 @@ Check: `http://localhost:8000/health` → `{"status":"ok"}`
 | `WEBHOOK_SECRET` | no | Secret token for webhook requests |
 | `HOST` | no | Default: `0.0.0.0` |
 | `PORT` | no | Default: `8000` |
+
+**LLM examples** (change only `.env`, not code):
+
+```env
+# Groq
+LLM_BASE_URL=https://api.groq.com/openai/v1
+LLM_MODEL=llama-3.1-8b-instant
+
+# OpenRouter
+LLM_BASE_URL=https://openrouter.ai/api/v1
+LLM_MODEL=meta-llama/llama-3.3-70b-instruct:free
+```

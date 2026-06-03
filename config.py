@@ -4,8 +4,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     bot_token: SecretStr
-    groq_api_key: SecretStr
-    groq_model: str = "llama-3.1-8b-instant"
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_api_key: SecretStr
+    llm_model: str = "llama-3.1-8b-instant"
     manager_ids: list[int] = []
     boss_ids: list[int] = []
     redis_url: str = "redis://localhost:6379/0"
