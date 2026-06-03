@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr
     groq_model: str = "llama-3.1-8b-instant"
     manager_ids: list[int] = []
+    boss_ids: list[int] = []
     redis_url: str = "redis://localhost:6379/0"
     webhook_url: str
     webhook_path: str = "/webhook"
@@ -20,7 +21,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    @field_validator("manager_ids", mode="before")
+    @field_validator("manager_ids", "boss_ids", mode="before")
     @classmethod
     def parse_manager_ids(cls, value: object) -> list[int]:
         if isinstance(value, list):

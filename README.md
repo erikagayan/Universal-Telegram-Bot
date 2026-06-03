@@ -1,6 +1,6 @@
 # Universal Telegram Bot
 
-Telegram bot with AI chat, client support tickets, persistent conversation history, and webhook delivery.
+Telegram bot with AI chat, support tickets, leave approvals, persistent conversation history, and webhook delivery.
 
 ## Stack
 
@@ -11,6 +11,7 @@ Telegram bot with AI chat, client support tickets, persistent conversation histo
 | AI | Groq (OpenAI-compatible API) |
 | Chat memory | Redis (last 20 messages per user) |
 | Support tickets | Redis (client → manager → client) |
+| Leave approvals | Redis + inline buttons (employee → boss → employee) |
 | Config | Pydantic Settings (`.env`) |
 
 ## Project layout
@@ -23,6 +24,7 @@ config.py            — settings from .env
 scenarios/welcome/   — /start
 scenarios/chat/      — /aichat, AI handlers, llm, Redis history
 scenarios/support/   — /support, tickets, manager replies
+scenarios/approval/  — /vacation, Yes/No buttons, audit in Redis
 ```
 
 ## Bot commands
@@ -33,7 +35,8 @@ scenarios/support/   — /support, tickets, manager replies
 | `/aichat` | Start AI chat |
 | `/clear` | Clear chat history (in AI chat mode) |
 | `/support` | Send a request to a manager |
-| `/reply <id> <text>` | Manager: reply to request (managers only) |
+| `/reply <id> <text>` | Manager: reply to support ticket (managers only) |
+| `/vacation` | Request leave approval |
 
 After `/aichat`, send any text — the bot replies via Groq and remembers context.
 
@@ -68,6 +71,38 @@ We will contact you within an hour
 ```
 
 > Manager accounts must be listed in `MANAGER_IDS`. Get a Telegram ID via [@userinfobot](https://t.me/userinfobot).
+
+## Leave approval (`/vacation`)
+
+Employee submits leave dates → boss gets a message with **Yes** / **No** buttons → decision is saved in Redis (who decided and when) → employee gets the result.
+
+**Employee flow**
+
+1. `/vacation`
+2. Send dates in one message (e.g. `10–15 June`)
+3. Wait for approval or rejection in the same chat
+
+**Boss flow**
+
+1. Add boss Telegram IDs to `.env` (`BOSS_IDS`)
+2. When a new request arrives, the bot sends details with **Yes** / **No** buttons
+3. Tap a button — no manual command needed
+
+The boss message updates to show the decision:
+
+```
+Erik requests leave: 10–15 June
+
+Request #1
+Decision: Yes — Boss Name, 2026-06-01 12:30 UTC
+```
+
+Stored in Redis (`approval:1`):
+
+- requester, dates, status (`approved` / `rejected`)
+- `decided_by`, `decided_by_name`, `decided_at`
+
+> Boss accounts must be listed in `BOSS_IDS`. For local testing you can use the same account as employee and boss (your ID in `BOSS_IDS`). Create a **new** request after each bot restart if buttons behave oddly.
 
 ## Prerequisites
 
@@ -126,7 +161,8 @@ Check: `http://localhost:8000/health` → `{"status":"ok"}`
 | `BOT_TOKEN` | yes | Telegram bot token from @BotFather |
 | `GROQ_API_KEY` | yes | Groq API key |
 | `GROQ_MODEL` | no | Default: `llama-3.1-8b-instant` |
-| `MANAGER_IDS` | no | Comma-separated Telegram user IDs of managers |
+| `MANAGER_IDS` | no | Comma-separated Telegram user IDs of support managers |
+| `BOSS_IDS` | no | Comma-separated Telegram user IDs of leave approvers |
 | `REDIS_URL` | no | Default: `redis://localhost:6379/0` |
 | `WEBHOOK_URL` | yes | Public HTTPS base URL (no trailing slash) |
 | `WEBHOOK_PATH` | no | Default: `/webhook` |

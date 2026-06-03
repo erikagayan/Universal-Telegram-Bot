@@ -3,5 +3,6 @@ START_TEXT = (
     "Currently available:\n"
     "• /start — this message\n"
     "• /aichat — chat with AI\n"
-    "• /support — send a request to a manager\n\n"
+    "• /support — send a request to a manager\n"
+    "• /vacation — request leave approval\n\n"
 )
