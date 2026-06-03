@@ -105,6 +105,14 @@ Stored in Redis (`approval:1`):
 
 > Boss accounts must be listed in `BOSS_IDS`. For local testing you can use the same account as employee and boss (your ID in `BOSS_IDS`). Create a **new** request after each bot restart if buttons behave oddly.
 
+## Tests
+
+```bash
+pytest
+```
+
+Uses `fakeredis` — no real Redis required for unit tests.
+
 ## Prerequisites
 
 - Python 3.11+
