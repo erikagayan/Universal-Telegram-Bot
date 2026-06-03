@@ -1,4 +1,4 @@
-"""Chat memory. Stores each user's conversation in Redis so the bot remembers the context."""
+"""Chat memory in Redis — bot remembers conversation context per user."""
 
 import json
 

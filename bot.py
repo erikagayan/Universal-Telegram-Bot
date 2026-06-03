@@ -6,7 +6,8 @@ from scenarios.approval import router as approval_router
 from scenarios.chat import router as chat_router
 from scenarios.support import router as support_router
 from scenarios.welcome import router as welcome_router
-from storage.redis import client, init as init_redis
+from storage.redis import client
+from storage.redis import init as init_redis
 
 bot = Bot(token=settings.bot_token.get_secret_value())
 dp: Dispatcher | None = None
