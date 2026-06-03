@@ -21,6 +21,7 @@ main.py              — entry point (uvicorn)
 api.py               — FastAPI app, webhook endpoint, /health
 bot.py               — Bot + Dispatcher + routers
 config.py            — settings from .env
+storage/redis.py     — shared Redis connection
 scenarios/welcome/   — /start
 scenarios/chat/      — /aichat, AI handlers, llm, Redis history
 scenarios/support/   — /support, tickets, manager replies

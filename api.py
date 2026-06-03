@@ -5,17 +5,12 @@ from fastapi import FastAPI, HTTPException, Request, Response
 
 from bot import bot, dp
 from config import settings
-from scenarios.chat.history import close as close_history
-from scenarios.chat.history import init as init_history
-from scenarios.approval import approvals as approval_store
-from scenarios.support import tickets as support_tickets
+from storage import redis as redis_store
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_history(settings.redis_url)
-    support_tickets.init(settings.redis_url)
-    approval_store.init(settings.redis_url)
+    redis_store.init(settings.redis_url)
     await bot.set_webhook(
         url=f"{settings.webhook_url.rstrip('/')}{settings.webhook_path}",
         secret_token=(
@@ -27,9 +22,7 @@ async def lifespan(app: FastAPI):
     )
     yield
     await bot.delete_webhook()
-    await close_history()
-    await support_tickets.close()
-    await approval_store.close()
+    await redis_store.close()
     await bot.session.close()
 
 
