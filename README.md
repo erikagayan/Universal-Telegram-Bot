@@ -6,7 +6,7 @@ Telegram bot with AI chat, support tickets, leave approvals, persistent conversa
 
 | Layer | Tech |
 |-------|------|
-| Bot | aiogram 3 |
+| Bot | aiogram 3 (FSM state in Redis) |
 | HTTP / webhook | FastAPI + uvicorn |
 | AI | Groq (OpenAI-compatible API) |
 | Chat memory | Redis (last 20 messages per user) |
@@ -21,7 +21,7 @@ main.py              — entry point (uvicorn)
 api.py               — FastAPI app, webhook endpoint, /health
 bot.py               — Bot + Dispatcher + routers
 config.py            — settings from .env
-storage/redis.py     — shared Redis connection
+storage/redis.py     — shared Redis connection (data + FSM)
 scenarios/welcome/   — /start
 scenarios/chat/      — /aichat, AI handlers, llm, Redis history
 scenarios/support/   — /support, tickets, manager replies
